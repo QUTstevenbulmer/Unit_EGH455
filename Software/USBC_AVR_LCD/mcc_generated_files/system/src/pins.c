@@ -36,22 +36,22 @@
 
 static void (*IO_PA1_InterruptHandler)(void);
 static void (*IO_PA0_InterruptHandler)(void);
-static void (*IO_PF0_InterruptHandler)(void);
+static void (*LCD_BL_InterruptHandler)(void);
 static void (*IO_PF1_InterruptHandler)(void);
 static void (*IO_PF2_InterruptHandler)(void);
 static void (*IO_PF3_InterruptHandler)(void);
 static void (*SS_InterruptHandler)(void);
-static void (*LED_InterruptHandler)(void);
-static void (*M1_IN2_InterruptHandler)(void);
-static void (*M1_IN1_InterruptHandler)(void);
-static void (*M01_STBY_InterruptHandler)(void);
-static void (*M0_IN1_InterruptHandler)(void);
-static void (*M23_STBY_InterruptHandler)(void);
-static void (*M3_IN2_InterruptHandler)(void);
-static void (*M3_IN1_InterruptHandler)(void);
-static void (*M0_IN2_InterruptHandler)(void);
-static void (*M2_IN1_InterruptHandler)(void);
-static void (*M2_IN2_InterruptHandler)(void);
+static void (*LED0_InterruptHandler)(void);
+static void (*LED1_InterruptHandler)(void);
+static void (*IO_PD1_InterruptHandler)(void);
+static void (*IO_PD2_InterruptHandler)(void);
+static void (*LCD_RST_InterruptHandler)(void);
+static void (*LCD_DC_InterruptHandler)(void);
+static void (*LCD_CS_InterruptHandler)(void);
+static void (*IO_PD6_InterruptHandler)(void);
+static void (*IO_PD7_InterruptHandler)(void);
+static void (*MEM_CS_InterruptHandler)(void);
+static void (*IO_PF5_InterruptHandler)(void);
 
 void PIN_MANAGER_Initialize()
 {
@@ -59,8 +59,8 @@ void PIN_MANAGER_Initialize()
   /* OUT Registers Initialization */
     PORTA.OUT = 0x1;
     PORTC.OUT = 0x0;
-    PORTD.OUT = 0x0;
-    PORTF.OUT = 0x0;
+    PORTD.OUT = 0x38;
+    PORTF.OUT = 0x10;
 
   /* DIR Registers Initialization */
     PORTA.DIR = 0x81;
@@ -114,22 +114,22 @@ void PIN_MANAGER_Initialize()
   // register default ISC callback functions at runtime; use these methods to register a custom function
     IO_PA1_SetInterruptHandler(IO_PA1_DefaultInterruptHandler);
     IO_PA0_SetInterruptHandler(IO_PA0_DefaultInterruptHandler);
-    IO_PF0_SetInterruptHandler(IO_PF0_DefaultInterruptHandler);
+    LCD_BL_SetInterruptHandler(LCD_BL_DefaultInterruptHandler);
     IO_PF1_SetInterruptHandler(IO_PF1_DefaultInterruptHandler);
     IO_PF2_SetInterruptHandler(IO_PF2_DefaultInterruptHandler);
     IO_PF3_SetInterruptHandler(IO_PF3_DefaultInterruptHandler);
     SS_SetInterruptHandler(SS_DefaultInterruptHandler);
-    LED_SetInterruptHandler(LED_DefaultInterruptHandler);
-    M1_IN2_SetInterruptHandler(M1_IN2_DefaultInterruptHandler);
-    M1_IN1_SetInterruptHandler(M1_IN1_DefaultInterruptHandler);
-    M01_STBY_SetInterruptHandler(M01_STBY_DefaultInterruptHandler);
-    M0_IN1_SetInterruptHandler(M0_IN1_DefaultInterruptHandler);
-    M23_STBY_SetInterruptHandler(M23_STBY_DefaultInterruptHandler);
-    M3_IN2_SetInterruptHandler(M3_IN2_DefaultInterruptHandler);
-    M3_IN1_SetInterruptHandler(M3_IN1_DefaultInterruptHandler);
-    M0_IN2_SetInterruptHandler(M0_IN2_DefaultInterruptHandler);
-    M2_IN1_SetInterruptHandler(M2_IN1_DefaultInterruptHandler);
-    M2_IN2_SetInterruptHandler(M2_IN2_DefaultInterruptHandler);
+    LED0_SetInterruptHandler(LED0_DefaultInterruptHandler);
+    LED1_SetInterruptHandler(LED1_DefaultInterruptHandler);
+    IO_PD1_SetInterruptHandler(IO_PD1_DefaultInterruptHandler);
+    IO_PD2_SetInterruptHandler(IO_PD2_DefaultInterruptHandler);
+    LCD_RST_SetInterruptHandler(LCD_RST_DefaultInterruptHandler);
+    LCD_DC_SetInterruptHandler(LCD_DC_DefaultInterruptHandler);
+    LCD_CS_SetInterruptHandler(LCD_CS_DefaultInterruptHandler);
+    IO_PD6_SetInterruptHandler(IO_PD6_DefaultInterruptHandler);
+    IO_PD7_SetInterruptHandler(IO_PD7_DefaultInterruptHandler);
+    MEM_CS_SetInterruptHandler(MEM_CS_DefaultInterruptHandler);
+    IO_PF5_SetInterruptHandler(IO_PF5_DefaultInterruptHandler);
 }
 
 /**
@@ -159,17 +159,17 @@ void IO_PA0_DefaultInterruptHandler(void)
     // or set custom function using IO_PA0_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for IO_PF0 at application runtime
+  Allows selecting an interrupt handler for LCD_BL at application runtime
 */
-void IO_PF0_SetInterruptHandler(void (* interruptHandler)(void)) 
+void LCD_BL_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    IO_PF0_InterruptHandler = interruptHandler;
+    LCD_BL_InterruptHandler = interruptHandler;
 }
 
-void IO_PF0_DefaultInterruptHandler(void)
+void LCD_BL_DefaultInterruptHandler(void)
 {
-    // add your IO_PF0 interrupt custom code
-    // or set custom function using IO_PF0_SetInterruptHandler()
+    // add your LCD_BL interrupt custom code
+    // or set custom function using LCD_BL_SetInterruptHandler()
 }
 /**
   Allows selecting an interrupt handler for IO_PF1 at application runtime
@@ -224,147 +224,147 @@ void SS_DefaultInterruptHandler(void)
     // or set custom function using SS_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for LED at application runtime
+  Allows selecting an interrupt handler for LED0 at application runtime
 */
-void LED_SetInterruptHandler(void (* interruptHandler)(void)) 
+void LED0_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    LED_InterruptHandler = interruptHandler;
+    LED0_InterruptHandler = interruptHandler;
 }
 
-void LED_DefaultInterruptHandler(void)
+void LED0_DefaultInterruptHandler(void)
 {
-    // add your LED interrupt custom code
-    // or set custom function using LED_SetInterruptHandler()
+    // add your LED0 interrupt custom code
+    // or set custom function using LED0_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M1_IN2 at application runtime
+  Allows selecting an interrupt handler for LED1 at application runtime
 */
-void M1_IN2_SetInterruptHandler(void (* interruptHandler)(void)) 
+void LED1_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M1_IN2_InterruptHandler = interruptHandler;
+    LED1_InterruptHandler = interruptHandler;
 }
 
-void M1_IN2_DefaultInterruptHandler(void)
+void LED1_DefaultInterruptHandler(void)
 {
-    // add your M1_IN2 interrupt custom code
-    // or set custom function using M1_IN2_SetInterruptHandler()
+    // add your LED1 interrupt custom code
+    // or set custom function using LED1_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M1_IN1 at application runtime
+  Allows selecting an interrupt handler for IO_PD1 at application runtime
 */
-void M1_IN1_SetInterruptHandler(void (* interruptHandler)(void)) 
+void IO_PD1_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M1_IN1_InterruptHandler = interruptHandler;
+    IO_PD1_InterruptHandler = interruptHandler;
 }
 
-void M1_IN1_DefaultInterruptHandler(void)
+void IO_PD1_DefaultInterruptHandler(void)
 {
-    // add your M1_IN1 interrupt custom code
-    // or set custom function using M1_IN1_SetInterruptHandler()
+    // add your IO_PD1 interrupt custom code
+    // or set custom function using IO_PD1_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M01_STBY at application runtime
+  Allows selecting an interrupt handler for IO_PD2 at application runtime
 */
-void M01_STBY_SetInterruptHandler(void (* interruptHandler)(void)) 
+void IO_PD2_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M01_STBY_InterruptHandler = interruptHandler;
+    IO_PD2_InterruptHandler = interruptHandler;
 }
 
-void M01_STBY_DefaultInterruptHandler(void)
+void IO_PD2_DefaultInterruptHandler(void)
 {
-    // add your M01_STBY interrupt custom code
-    // or set custom function using M01_STBY_SetInterruptHandler()
+    // add your IO_PD2 interrupt custom code
+    // or set custom function using IO_PD2_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M0_IN1 at application runtime
+  Allows selecting an interrupt handler for LCD_RST at application runtime
 */
-void M0_IN1_SetInterruptHandler(void (* interruptHandler)(void)) 
+void LCD_RST_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M0_IN1_InterruptHandler = interruptHandler;
+    LCD_RST_InterruptHandler = interruptHandler;
 }
 
-void M0_IN1_DefaultInterruptHandler(void)
+void LCD_RST_DefaultInterruptHandler(void)
 {
-    // add your M0_IN1 interrupt custom code
-    // or set custom function using M0_IN1_SetInterruptHandler()
+    // add your LCD_RST interrupt custom code
+    // or set custom function using LCD_RST_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M23_STBY at application runtime
+  Allows selecting an interrupt handler for LCD_DC at application runtime
 */
-void M23_STBY_SetInterruptHandler(void (* interruptHandler)(void)) 
+void LCD_DC_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M23_STBY_InterruptHandler = interruptHandler;
+    LCD_DC_InterruptHandler = interruptHandler;
 }
 
-void M23_STBY_DefaultInterruptHandler(void)
+void LCD_DC_DefaultInterruptHandler(void)
 {
-    // add your M23_STBY interrupt custom code
-    // or set custom function using M23_STBY_SetInterruptHandler()
+    // add your LCD_DC interrupt custom code
+    // or set custom function using LCD_DC_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M3_IN2 at application runtime
+  Allows selecting an interrupt handler for LCD_CS at application runtime
 */
-void M3_IN2_SetInterruptHandler(void (* interruptHandler)(void)) 
+void LCD_CS_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M3_IN2_InterruptHandler = interruptHandler;
+    LCD_CS_InterruptHandler = interruptHandler;
 }
 
-void M3_IN2_DefaultInterruptHandler(void)
+void LCD_CS_DefaultInterruptHandler(void)
 {
-    // add your M3_IN2 interrupt custom code
-    // or set custom function using M3_IN2_SetInterruptHandler()
+    // add your LCD_CS interrupt custom code
+    // or set custom function using LCD_CS_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M3_IN1 at application runtime
+  Allows selecting an interrupt handler for IO_PD6 at application runtime
 */
-void M3_IN1_SetInterruptHandler(void (* interruptHandler)(void)) 
+void IO_PD6_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M3_IN1_InterruptHandler = interruptHandler;
+    IO_PD6_InterruptHandler = interruptHandler;
 }
 
-void M3_IN1_DefaultInterruptHandler(void)
+void IO_PD6_DefaultInterruptHandler(void)
 {
-    // add your M3_IN1 interrupt custom code
-    // or set custom function using M3_IN1_SetInterruptHandler()
+    // add your IO_PD6 interrupt custom code
+    // or set custom function using IO_PD6_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M0_IN2 at application runtime
+  Allows selecting an interrupt handler for IO_PD7 at application runtime
 */
-void M0_IN2_SetInterruptHandler(void (* interruptHandler)(void)) 
+void IO_PD7_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M0_IN2_InterruptHandler = interruptHandler;
+    IO_PD7_InterruptHandler = interruptHandler;
 }
 
-void M0_IN2_DefaultInterruptHandler(void)
+void IO_PD7_DefaultInterruptHandler(void)
 {
-    // add your M0_IN2 interrupt custom code
-    // or set custom function using M0_IN2_SetInterruptHandler()
+    // add your IO_PD7 interrupt custom code
+    // or set custom function using IO_PD7_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M2_IN1 at application runtime
+  Allows selecting an interrupt handler for MEM_CS at application runtime
 */
-void M2_IN1_SetInterruptHandler(void (* interruptHandler)(void)) 
+void MEM_CS_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M2_IN1_InterruptHandler = interruptHandler;
+    MEM_CS_InterruptHandler = interruptHandler;
 }
 
-void M2_IN1_DefaultInterruptHandler(void)
+void MEM_CS_DefaultInterruptHandler(void)
 {
-    // add your M2_IN1 interrupt custom code
-    // or set custom function using M2_IN1_SetInterruptHandler()
+    // add your MEM_CS interrupt custom code
+    // or set custom function using MEM_CS_SetInterruptHandler()
 }
 /**
-  Allows selecting an interrupt handler for M2_IN2 at application runtime
+  Allows selecting an interrupt handler for IO_PF5 at application runtime
 */
-void M2_IN2_SetInterruptHandler(void (* interruptHandler)(void)) 
+void IO_PF5_SetInterruptHandler(void (* interruptHandler)(void)) 
 {
-    M2_IN2_InterruptHandler = interruptHandler;
+    IO_PF5_InterruptHandler = interruptHandler;
 }
 
-void M2_IN2_DefaultInterruptHandler(void)
+void IO_PF5_DefaultInterruptHandler(void)
 {
-    // add your M2_IN2 interrupt custom code
-    // or set custom function using M2_IN2_SetInterruptHandler()
+    // add your IO_PF5 interrupt custom code
+    // or set custom function using IO_PF5_SetInterruptHandler()
 }
 ISR(PORTA_PORT_vect)
 { 
@@ -390,7 +390,7 @@ ISR(PORTC_PORT_vect)
     // Call the interrupt handler for the callback registered at runtime
     if(VPORTC.INTFLAGS & PORT_INT3_bm)
     {
-       LED_InterruptHandler(); 
+       LED0_InterruptHandler(); 
     }
     /* Clear interrupt flags */
     VPORTC.INTFLAGS = 0xff;
@@ -401,35 +401,35 @@ ISR(PORTD_PORT_vect)
     // Call the interrupt handler for the callback registered at runtime
     if(VPORTD.INTFLAGS & PORT_INT0_bm)
     {
-       M1_IN2_InterruptHandler(); 
+       LED1_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT1_bm)
     {
-       M1_IN1_InterruptHandler(); 
+       IO_PD1_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT2_bm)
     {
-       M01_STBY_InterruptHandler(); 
+       IO_PD2_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT3_bm)
     {
-       M0_IN1_InterruptHandler(); 
+       LCD_RST_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT4_bm)
     {
-       M23_STBY_InterruptHandler(); 
+       LCD_DC_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT5_bm)
     {
-       M3_IN2_InterruptHandler(); 
+       LCD_CS_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT6_bm)
     {
-       M3_IN1_InterruptHandler(); 
+       IO_PD6_InterruptHandler(); 
     }
     if(VPORTD.INTFLAGS & PORT_INT7_bm)
     {
-       M0_IN2_InterruptHandler(); 
+       IO_PD7_InterruptHandler(); 
     }
     /* Clear interrupt flags */
     VPORTD.INTFLAGS = 0xff;
@@ -440,7 +440,7 @@ ISR(PORTF_PORT_vect)
     // Call the interrupt handler for the callback registered at runtime
     if(VPORTF.INTFLAGS & PORT_INT0_bm)
     {
-       IO_PF0_InterruptHandler(); 
+       LCD_BL_InterruptHandler(); 
     }
     if(VPORTF.INTFLAGS & PORT_INT1_bm)
     {
@@ -456,11 +456,11 @@ ISR(PORTF_PORT_vect)
     }
     if(VPORTF.INTFLAGS & PORT_INT4_bm)
     {
-       M2_IN1_InterruptHandler(); 
+       MEM_CS_InterruptHandler(); 
     }
     if(VPORTF.INTFLAGS & PORT_INT5_bm)
     {
-       M2_IN2_InterruptHandler(); 
+       IO_PF5_InterruptHandler(); 
     }
     /* Clear interrupt flags */
     VPORTF.INTFLAGS = 0xff;

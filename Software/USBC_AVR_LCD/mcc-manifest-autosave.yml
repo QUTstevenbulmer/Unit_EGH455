@@ -2,7 +2,7 @@
 
 manifest_file_version: 1.0.0
 project: USBC_AVR_LCD
-creation_date: 2026-11-23T12:05:00.945+10:00[Australia/Brisbane]
+creation_date: 2026-11-23T14:18:47.199+10:00[Australia/Brisbane]
 operating_system: Windows 11
 mcc_mode: IDE
 mcc_mode_version: v6.25
@@ -10,7 +10,7 @@ device_name: AVR64DU32
 compiler: XC8 3.10
 mcc_version: 5.7.2
 mcc_core_version: 5.8.2
-content_manager_version: 6.0.1
+content_manager_version: 6.0.3
 is_mcc_offline: false
 is_using_prerelease_versions: false
 mcc_content_registries: https://registry.npmjs.org/

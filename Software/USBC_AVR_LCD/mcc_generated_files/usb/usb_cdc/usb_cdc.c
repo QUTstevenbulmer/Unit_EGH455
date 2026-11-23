@@ -43,7 +43,7 @@
 
 // Line state and setup
 STATIC uint16_t usbCDCControlLineState;
-STATIC USB_CDC_LINE_CODING_t usbCDCLineCoding;
+STATIC USB_CDC_LINE_CODING_t usbCDCLineCoding __attribute__((aligned(2)));
 
 void USB_CDCInitialize(void)
 {

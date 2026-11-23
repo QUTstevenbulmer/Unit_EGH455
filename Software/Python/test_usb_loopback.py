@@ -8,13 +8,13 @@ comes back unchanged (firmware must echo received bytes).
 Requires:  pip install pyserial
 
 Usage examples:
-    python usb_loopback_test.py                         # auto-detect
-    python usb_loopback_test.py --list                  # show all serial ports
-    python usb_loopback_test.py --port COM7             # Windows, explicit port
-    python usb_loopback_test.py --port /dev/ttyACM0     # Pi, explicit port
-    python usb_loopback_test.py --vid 04D8 --pid 000A
-    python usb_loopback_test.py --match "LCD"           # match product/description text
-    python usb_loopback_test.py --bulk 200000           # bigger throughput test
+    python test_usb_loopback.py                         # auto-detect
+    python test_usb_loopback.py --list                  # show all serial ports
+    python test_usb_loopback.py --port COM7             # Windows, explicit port
+    python test_usb_loopback.py --port /dev/ttyACM0     # Pi, explicit port
+    python test_usb_loopback.py --vid 04D8 --pid 000A
+    python test_usb_loopback.py --match "LCD"           # match product/description text
+    python test_usb_loopback.py --bulk 200000           # bigger throughput test
 """
 
 import argparse
