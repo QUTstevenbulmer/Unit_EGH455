@@ -1,0 +1,18 @@
+# Build and distribution outputs
+build/
+dist/
+
+# MPLAB X internal metadata folder (leading dot)
+.generated_files/
+
+# Private user/machine-specific settings
+nbproject/private/
+
+# Auto-generated Makefiles and scripts
+nbproject/Makefile-*.mk
+nbproject/Makefile-impl.mk
+nbproject/Makefile-variables.mk
+nbproject/Package-*.bash
+
+# MCC backup files
+*mc3.bak*

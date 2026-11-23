@@ -489,7 +489,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "USBC_AVR32_LCD.kicad_pro",
+    "filename": "USBC_AVR_LCD.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -794,12 +794,12 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "USBC_AVR32_LCD.kicad_sch",
-        "name": "USBC_AVR32_LCD",
+        "filename": "USBC_AVR_LCD.kicad_sch",
+        "name": "USBC_AVR_LCD",
         "uuid": "6b70681e-4345-4297-8e74-ad84f52c0244"
       }
     ],
-    "used_designators": "U5,#PWR42-57,C9-13,J3,R10-11",
+    "used_designators": "",
     "variants": []
   },
   "sheets": [
