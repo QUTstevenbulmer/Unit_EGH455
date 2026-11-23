@@ -61,6 +61,13 @@ STATIC CIRCULAR_BUFFER_t usbCDCReceiveBuffer = {
     .maxLength = USB_CDC_RX_BUFFER_SIZE,
 };
 // TX Buffer
+#ifndef USB_CDC_TX_PACKET_SIZE
+#define USB_CDC_TX_PACKET_SIZE USB_CDC_RX_PACKET_SIZE // 64 for full-speed bulk
+#endif
+// FIX: packets are copied out of the circular buffer into this staging
+// buffer before sending, so the application can keep calling USB_CDCWrite()
+// while an IN transfer is in progress without its data being lost.
+STATIC uint8_t usbCDCTransmitTempBuffer[USB_CDC_TX_PACKET_SIZE] __attribute__((aligned(2)));
 STATIC uint8_t usbCDCTransmitArray[USB_CDC_TX_BUFFER_SIZE];
 STATIC CIRCULAR_BUFFER_t usbCDCTransmitBuffer = {
     .content = usbCDCTransmitArray,
@@ -84,7 +91,22 @@ RETURN_CODE_t USB_CDCVirtualSerialPortHandler(void)
         // Transmits data to host if pipe not busy
         if (false == USB_PipeStatusIsBusy(CDCTxPipe))
         {
-            status = USB_TransferWriteStart(CDCTxPipe, usbCDCTransmitArray, usbCDCTransmitBuffer.head, zlpStateTX, USB_CDCDataTransmitted);
+            // FIX: move up to one packet out of the circular buffer into the
+            // staging buffer. Bytes are removed from the circular buffer here,
+            // so anything written while this packet is on the wire stays queued.
+            uint16_t length = 0;
+            while ((length < USB_CDC_TX_PACKET_SIZE) && (false == CIRCBUF_Empty(&usbCDCTransmitBuffer)))
+            {
+                (void)CIRCBUF_Dequeue(&usbCDCTransmitBuffer, &usbCDCTransmitTempBuffer[length]);
+                length++;
+            }
+
+            // Send a ZLP only if this packet is exactly full and nothing
+            // follows it, so the host knows the transfer has ended. When more
+            // data is queued, the next packet ends the transfer instead.
+            zlpStateTX = (USB_CDC_TX_PACKET_SIZE == length) && CIRCBUF_Empty(&usbCDCTransmitBuffer);
+
+            status = USB_TransferWriteStart(CDCTxPipe, usbCDCTransmitTempBuffer, length, zlpStateTX, USB_CDCDataTransmitted);
         }
         else
         {
@@ -167,9 +189,9 @@ void USB_CDCDataTransmitted(USB_PIPE_t pipe, USB_TRANSFER_STATUS_t status, uint1
 
     if (USB_PIPE_TRANSFER_OK == status)
     {
-        // Data transmitted, reset transmit buffer
-        usbCDCTransmitBuffer.head = 0;
-        usbCDCTransmitBuffer.tail = 0;
+        // FIX: do NOT reset the transmit buffer here. The bytes sent were
+        // already dequeued into the staging buffer; anything still in the
+        // circular buffer was written during this transfer and goes next.
     }
     else
     {
