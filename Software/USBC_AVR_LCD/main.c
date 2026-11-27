@@ -16,6 +16,11 @@
 #include "hal.h"
 #include "board_avr.h"
 
+/* in the patched usb_cdc_virtual_serial_port.c (see mcc_patches/README.txt) */
+uint16_t USB_CDCReadBlock(uint8_t *dst, uint16_t max);
+
+static uint8_t rxBlock[256];
+
 static void usb_fail(int code)
 {
     if (code < 0) code = -code;
@@ -36,8 +41,6 @@ static void usb_fail(int code)
 
 int main(void)
 {
-    uint8_t b;
-
     SYSTEM_Initialize();
     board_init();
     proto_init();
@@ -55,11 +58,16 @@ int main(void)
         }
         USB_CDCVirtualSerialPortHandler();
 
-        /* feed received bytes to the protocol (max 64 per pass so USB
-           keeps getting serviced) */
-        for (uint8_t n = 0; n < 64 && CDC_SUCCESS == USB_CDCRead(&b); n++)
+        /* feed received bytes to the protocol in blocks (up to 1024 per pass,
+           so the 1536-byte receive buffer frees room for the next transfer) */
+        for (uint8_t k = 0; k < 4; k++)
         {
-            proto_rx_byte(b);
+            uint16_t n = USB_CDCReadBlock(rxBlock, sizeof rxBlock);
+            if (0u == n)
+            {
+                break;
+            }
+            proto_rx_bytes(rxBlock, n);
         }
 
         board_poll();

@@ -52,13 +52,21 @@ STATIC USB_PIPE_t CDCRxPipe = {
 };
 
 // RX Buffer
-STATIC uint8_t usbCDCReceiveTempBuffer[USB_CDC_RX_PACKET_SIZE] __attribute__((aligned(2)));
-STATIC uint8_t usbCDCReceiveArray[USB_CDC_RX_BUFFER_SIZE];
+// SPEED FIX: receive up to CDC_RX_XFER_SIZE bytes per transfer instead of one
+// 64-byte packet. The USB hardware then accepts several packets back to back
+// within one 1 ms frame (multipacket), instead of NAKing until the next frame.
+// A transfer ends on a short packet or when full, so the host must never end a
+// write on an exact multiple of 64 bytes (egh455_display.py pads with 0x00).
+// Set CDC_RX_XFER_SIZE to 64 to get the original one-packet behaviour back.
+#define CDC_RX_XFER_SIZE 1024U  // multiple of 64; > one 525-byte protocol frame
+#define CDC_RX_RING_SIZE 1536U  // >= CDC_RX_XFER_SIZE (+ slack)
+STATIC uint8_t usbCDCReceiveTempBuffer[CDC_RX_XFER_SIZE] __attribute__((aligned(2)));
+STATIC uint8_t usbCDCReceiveArray[CDC_RX_RING_SIZE];
 STATIC CIRCULAR_BUFFER_t usbCDCReceiveBuffer = {
     .content = usbCDCReceiveArray,
     .head = 0,
     .tail = 0,
-    .maxLength = USB_CDC_RX_BUFFER_SIZE,
+    .maxLength = CDC_RX_RING_SIZE,
 };
 // TX Buffer
 #ifndef USB_CDC_TX_PACKET_SIZE
@@ -121,13 +129,13 @@ RETURN_CODE_t USB_CDCVirtualSerialPortHandler(void)
     // Checks if outgoing data transmitted or not available
     if (SUCCESS == status)
     {
-        // Checks if room exist for 1 USB CDC packet in the receive buffer
-        if (USB_CDC_RX_PACKET_SIZE <= CIRCBUF_FreeSpace(&usbCDCReceiveBuffer))
+        // Checks if room exist for a whole transfer in the receive buffer
+        if (CDC_RX_XFER_SIZE <= CIRCBUF_FreeSpace(&usbCDCReceiveBuffer))
         {
             // Receives data from host if pipe not busy
             if (false == USB_PipeStatusIsBusy(CDCRxPipe))
             {
-                status = USB_TransferReadStart(CDCRxPipe, usbCDCReceiveTempBuffer, USB_CDC_RX_PACKET_SIZE, false, USB_CDCDataReceived);
+                status = USB_TransferReadStart(CDCRxPipe, usbCDCReceiveTempBuffer, CDC_RX_XFER_SIZE, false, USB_CDCDataReceived);
             }
             else
             {
@@ -152,6 +160,30 @@ CDC_RETURN_CODE_t USB_CDCRead(uint8_t *data)
     return CIRCBUF_Dequeue(&usbCDCReceiveBuffer, data);
 }
 
+// SPEED FIX: copy up to max received bytes into dst in one go (at most two
+// memcpy calls). Returns the number of bytes copied, 0 if nothing waiting.
+uint16_t USB_CDCReadBlock(uint8_t *dst, uint16_t max)
+{
+    uint16_t head = usbCDCReceiveBuffer.head;
+    uint16_t tail = usbCDCReceiveBuffer.tail;
+    uint16_t avail = (head >= tail) ? (uint16_t)(head - tail) : (uint16_t)(CDC_RX_RING_SIZE - tail + head);
+    uint16_t n = (avail < max) ? avail : max;
+    uint16_t first = (uint16_t)(CDC_RX_RING_SIZE - tail);
+    if (first > n)
+    {
+        first = n;
+    }
+    memcpy(dst, &usbCDCReceiveArray[tail], first);
+    memcpy(&dst[first], usbCDCReceiveArray, (size_t)(n - first));
+    tail = (uint16_t)(tail + n);
+    if (tail >= CDC_RX_RING_SIZE)
+    {
+        tail = (uint16_t)(tail - CDC_RX_RING_SIZE);
+    }
+    usbCDCReceiveBuffer.tail = tail;
+    return n;
+}
+
 CDC_RETURN_CODE_t USB_CDCWrite(uint8_t data)
 {
     return CIRCBUF_Enqueue(&usbCDCTransmitBuffer, data);
@@ -170,11 +202,23 @@ void USB_CDCDataReceived(USB_PIPE_t pipe, USB_TRANSFER_STATUS_t status, uint16_t
     {
         // Echo data back
         //USB_TransferWriteStart(CDCTxPipe, usbCDCReceiveTempBuffer, bytesTransferred, zlpStateTX, NULL);
-        // Moves received data to circular buffer
-        for (uint16_t i = 0; i < bytesTransferred; i++)
+        // SPEED FIX: copy the whole transfer into the ring with memcpy (at most
+        // two pieces) instead of one function call per byte. Room is guaranteed:
+        // a read is only started when CDC_RX_XFER_SIZE bytes are free.
+        uint16_t head  = usbCDCReceiveBuffer.head;
+        uint16_t first = (uint16_t)(CDC_RX_RING_SIZE - head);
+        if (first > bytesTransferred)
         {
-            CIRCBUF_Enqueue(&usbCDCReceiveBuffer, usbCDCReceiveTempBuffer[i]);
+            first = bytesTransferred;
         }
+        memcpy(&usbCDCReceiveArray[head], usbCDCReceiveTempBuffer, first);
+        memcpy(usbCDCReceiveArray, &usbCDCReceiveTempBuffer[first], (size_t)(bytesTransferred - first));
+        head = (uint16_t)(head + bytesTransferred);
+        if (head >= CDC_RX_RING_SIZE)
+        {
+            head = (uint16_t)(head - CDC_RX_RING_SIZE);
+        }
+        usbCDCReceiveBuffer.head = head;
     }
     else
     {

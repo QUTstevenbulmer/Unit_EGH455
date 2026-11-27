@@ -15,6 +15,7 @@ Optional: pip install pillow   (for image(), upload_image())
         dev.on_button(0, lambda: print("pressed"))
 """
 
+import binascii
 import queue
 import struct
 import threading
@@ -75,12 +76,9 @@ GREY, ORANGE = rgb565(128, 128, 128), rgb565(255, 165, 0)
 # Framing
 # --------------------------------------------------------------------------- #
 def crc16(data, crc=0xFFFF):
-    """CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF). crc16(b'123456789') == 0x29B1"""
-    for byte in data:
-        crc ^= byte << 8
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF if crc & 0x8000 else (crc << 1) & 0xFFFF
-    return crc
+    """CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF). crc16(b'123456789') == 0x29B1
+    binascii.crc_hqx is the same CRC, implemented in C."""
+    return binascii.crc_hqx(bytes(data), crc)
 
 
 def crc32(data):
@@ -227,6 +225,12 @@ class Display:
         return self._seq
 
     def _write(self, data):
+        # The board receives in multi-packet USB transfers, which only end on a
+        # short packet. A write that is an exact multiple of 64 bytes would end
+        # on a full packet and sit in the board until more data came, so add
+        # one extra 0x00 (an empty frame, ignored by the protocol).
+        if len(data) % 64 == 0:
+            data = bytes(data) + b"\x00"
         with self._wlock:
             self._ser.write(data)
 

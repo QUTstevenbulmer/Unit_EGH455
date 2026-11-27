@@ -104,6 +104,7 @@ typedef uint8_t (*cmd_handler_t)(const uint8_t *p, uint16_t n, reply_t *r);
 
 void     proto_init(void);
 void     proto_rx_byte(uint8_t b);                  /* feed every received byte */
+void     proto_rx_bytes(const uint8_t *d, uint16_t n); /* same, a block at a time (faster) */
 void     proto_send_event(uint8_t cmd, const uint8_t *p, uint16_t n);
 
 /* Counters for GET_STATUS */

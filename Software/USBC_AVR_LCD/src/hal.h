@@ -18,7 +18,7 @@
 #define FEAT_BL_PWM      0x0010
 
 #define FW_MAJOR 0
-#define FW_MINOR 3
+#define FW_MINOR 4
 #define FW_PATCH 1
 #define HW_REV   1
 
