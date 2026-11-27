@@ -85,7 +85,7 @@ void board_poll(void)
 uint16_t hal_features(void)
 {
     uint16_t f = 0;
-    f |= FEAT_DISPLAY;
+    f |= FEAT_DISPLAY | FEAT_BL_PWM;
     if (w25q_id()) f |= FEAT_FLASH;
     /* add FEAT_DISPLAY / FEAT_BL_PWM / FEAT_I2C / FEAT_TOUCH as drivers arrive */
     return f;

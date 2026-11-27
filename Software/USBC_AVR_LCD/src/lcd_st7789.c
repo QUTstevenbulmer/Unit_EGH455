@@ -116,7 +116,7 @@ void hal_lcd_fill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t c)
     }
 }
 
-void hal_lcd_backlight(uint8_t percent) { lcd_pin_bl(percent > 0); }
+void hal_lcd_backlight(uint8_t percent) { lcd_backlight(percent); }
 
 void hal_lcd_rotation(uint8_t rot)
 {

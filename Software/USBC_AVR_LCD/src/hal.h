@@ -19,7 +19,7 @@
 
 #define FW_MAJOR 0
 #define FW_MINOR 3
-#define FW_PATCH 0
+#define FW_PATCH 1
 #define HW_REV   1
 
 /* ---- board ---- */
