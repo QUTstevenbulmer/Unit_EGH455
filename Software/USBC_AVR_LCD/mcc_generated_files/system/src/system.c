@@ -39,7 +39,6 @@ void SYSTEM_Initialize(void)
     CLOCK_Initialize();
     SYSCFG_Initialize();
     PIN_MANAGER_Initialize();
-    TCA0_Initialize();
     USB0_Initialize();
     USART0_Initialize();
     USBDevice_Initialize();

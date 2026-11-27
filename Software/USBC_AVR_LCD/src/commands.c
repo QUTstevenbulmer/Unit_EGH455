@@ -7,6 +7,7 @@
  */
 #include "proto.h"
 #include "hal.h"
+#include "splash_logo.h"
 #include <string.h>
 
 #define NUM_BUTTONS      16
@@ -742,20 +743,61 @@ void commands_init(void)
     memset(buttons, 0, sizeof buttons);
     pressedButton = -1;
     touchMode = 0;
-    flashPresent = hal_flash_id() != 0;
+    uint32_t fid = hal_flash_id();
+    flashPresent = fid != 0 && fid != 0xFFFFFFUL;
 }
 
-/* Boot screen: slot 0 if valid, else a built-in screen */
+/* ------------------------------------------------------------------ */
+/* boot splash                                                         */
+/* ------------------------------------------------------------------ */
+#define SPLASH_NAVY  0x01EE                 /* QUT navy #003C71 in RGB565 */
+#define SPLASH_PALE  0xE77E                 /* #E5ECF3 */
+/* logo levels 0..3: white, two anti-alias blends, navy */
+static const uint16_t LOGO_PAL[4] = { 0xFFFF, 0xADFA, 0x53F4, SPLASH_NAVY };
+
+static uint8_t put_uint(uint8_t *s, uint8_t v)
+{
+    uint8_t n = 0;
+    if (v >= 100) s[n++] = (uint8_t)('0' + v / 100);
+    if (v >= 10)  s[n++] = (uint8_t)('0' + (v / 10) % 10);
+    s[n++] = (uint8_t)('0' + v % 10);
+    return n;
+}
+
+/* Built-in splash: navy screen, QUT logo tile, firmware version */
+static void splash_builtin(void)
+{
+    uint16_t W = hal_lcd_width(), H = hal_lcd_height();
+    hal_lcd_fill(0, 0, W, H, SPLASH_NAVY);
+
+    uint16_t x0 = (uint16_t)((W - SPLASH_LOGO_W) / 2);
+    uint16_t y0 = (uint16_t)((H - SPLASH_LOGO_H) / 2 - 12);
+    hal_lcd_window(x0, y0, SPLASH_LOGO_W, SPLASH_LOGO_H);
+    uint8_t buf[64], k = 0;
+    for (uint16_t i = 0; i < sizeof splash_logo; i++) {
+        uint8_t b = SPLASH_LOGO_BYTE(i);
+        for (int8_t sh = 6; sh >= 0; sh -= 2) {
+            uint16_t c = LOGO_PAL[(b >> sh) & 3];
+            buf[k++] = (uint8_t)(c >> 8);            /* big-endian pixels */
+            buf[k++] = (uint8_t)c;
+            if (k == sizeof buf) { hal_lcd_stream(buf, k); k = 0; }
+        }
+    }
+    if (k) hal_lcd_stream(buf, k);
+
+    uint8_t ver[16], n = 0;
+    ver[n++] = 'f'; ver[n++] = 'w'; ver[n++] = ' ';
+    n = (uint8_t)(n + put_uint(&ver[n], FW_MAJOR)); ver[n++] = '.';
+    n = (uint8_t)(n + put_uint(&ver[n], FW_MINOR)); ver[n++] = '.';
+    n = (uint8_t)(n + put_uint(&ver[n], FW_PATCH));
+    uint16_t tw = (uint16_t)(n * hal_font_w(1));
+    draw_text((uint16_t)((W - tw) / 2), (uint16_t)(H - 44), 1, SPLASH_PALE, SPLASH_NAVY, false, ver, n);
+}
+
+/* Boot screen: flash slot 0 if it holds a valid image (a custom splash),
+   otherwise the built-in one. */
 void commands_show_splash(void)
 {
-    hal_lcd_backlight(100);
-    if (flashPresent && slot_show(0, 0, 0) == ST_OK) return;
-    static const uint8_t title[] = "EGH455";
-    static const uint8_t ver[]   = "fw " "0" "." "1" "." "0";
-    uint16_t W = hal_lcd_width(), H = hal_lcd_height();
-    hal_lcd_fill(0, 0, W, H, 0x0000);
-    uint16_t tw = (uint16_t)((sizeof title - 1) * hal_font_w(2));
-    draw_text((uint16_t)((W - tw) / 2), (uint16_t)(H / 2 - hal_font_h(2)), 2, 0xFFFF, 0x0000, false, title, sizeof title - 1);
-    uint16_t vw = (uint16_t)((sizeof ver - 1) * hal_font_w(0));
-    draw_text((uint16_t)((W - vw) / 2), (uint16_t)(H / 2 + 8), 0, 0x8410, 0x0000, false, ver, sizeof ver - 1);
+    if (!(flashPresent && slot_show(0, 0, 0) == ST_OK)) splash_builtin();
+    hal_lcd_backlight(100);               /* light up only once it is drawn */
 }

@@ -18,7 +18,7 @@
 #define FEAT_BL_PWM      0x0010
 
 #define FW_MAJOR 0
-#define FW_MINOR 1
+#define FW_MINOR 3
 #define FW_PATCH 0
 #define HW_REV   1
 
@@ -46,7 +46,7 @@ void     hal_console_write(const uint8_t *s, uint16_t n);
 void     hal_console_reset(void);
 
 /* ---- external flash (W25Q128) ---- */
-uint32_t hal_flash_id(void);                      /* JEDEC ID, 0 if absent */
+uint32_t hal_flash_id(void);                      /* JEDEC ID as read (0 / FFFFFF = absent) */
 uint8_t  hal_flash_erase64k(uint32_t addr);       /* ST_OK or ST_FLASH_ERROR */
 uint8_t  hal_flash_program(uint32_t addr, const uint8_t *d, uint16_t n);  /* any alignment */
 uint8_t  hal_flash_read(uint32_t addr, uint8_t *d, uint16_t n);

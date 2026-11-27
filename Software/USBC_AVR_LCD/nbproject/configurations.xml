@@ -32,8 +32,6 @@
         </logicalFolder>
         <logicalFolder name="timer" displayName="timer" projectFiles="true">
           <itemPath>mcc_generated_files/timer/delay.h</itemPath>
-          <itemPath>mcc_generated_files/timer/tca0_deprecated.h</itemPath>
-          <itemPath>mcc_generated_files/timer/tca0.h</itemPath>
         </logicalFolder>
         <logicalFolder name="uart" displayName="uart" projectFiles="true">
           <itemPath>mcc_generated_files/uart/uart_types.h</itemPath>
@@ -77,6 +75,10 @@
           <itemPath>mcc_generated_files/usb/usb0.h</itemPath>
         </logicalFolder>
       </logicalFolder>
+      <itemPath>src/spi.h</itemPath>
+      <itemPath>src/splash_logo.h</itemPath>
+      <itemPath>src/w25q.h</itemPath>
+      <itemPath>src/hal.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -108,7 +110,6 @@
         <logicalFolder name="timer" displayName="timer" projectFiles="true">
           <logicalFolder name="src" displayName="src" projectFiles="true">
             <itemPath>mcc_generated_files/timer/src/delay.c</itemPath>
-            <itemPath>mcc_generated_files/timer/src/tca0.c</itemPath>
           </logicalFolder>
         </logicalFolder>
         <logicalFolder name="uart" displayName="uart" projectFiles="true">
@@ -153,8 +154,13 @@
       <logicalFolder name="src" displayName="src" projectFiles="true">
         <itemPath>src/board_avr.c</itemPath>
         <itemPath>src/commands.c</itemPath>
-        <itemPath>src/display_stub.c</itemPath>
         <itemPath>src/proto.c</itemPath>
+        <itemPath>src/fonts.c</itemPath>
+        <itemPath>src/lcd_port_avr.c</itemPath>
+        <itemPath>src/lcd_st7789.c</itemPath>
+        <itemPath>src/splash_logo.c</itemPath>
+        <itemPath>src/w25q.c</itemPath>
+        <itemPath>src/spi_avr.c</itemPath>
       </logicalFolder>
       <itemPath>main.c</itemPath>
     </logicalFolder>
@@ -237,6 +243,8 @@
         <property key="memories.programmemory" value="true"/>
         <property key="memories.programmemory.ranges" value="0-3fff"/>
         <property key="poweroptions.powerenable" value="false"/>
+        <property key="programmerToGoFilePath"
+                  value="D:/GitRepos/QUTstevenbulmer/Unit_EGH455/Software/USBC_AVR_LCD/debug/default/default_ptg"/>
         <property key="programoptions.eraseb4program" value="true"/>
         <property key="programoptions.preservedataflash" value="false"/>
         <property key="programoptions.preservedataflash.ranges"
@@ -255,6 +263,7 @@
       </AtmelIceTool>
       <HI-TECH-COMP>
         <property key="additional-warnings" value="true"/>
+        <property key="appendMe" value=""/>
         <property key="asmlist" value="true"/>
         <property key="call-prologues" value="false"/>
         <property key="default-bitfield-type" value="true"/>

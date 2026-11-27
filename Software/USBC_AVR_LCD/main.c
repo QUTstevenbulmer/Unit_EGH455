@@ -44,6 +44,7 @@ int main(void)
     commands_show_splash();
 
     (void)USB_Start();                          /* loopback ignored this too */
+    board_usb_started();                        /* flash waits may now service USB */
 
     while (1)
     {
